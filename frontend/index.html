@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reel — automatic video editing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wordmark">Reel</div>
+  <a class="settings-link" id="settingsToggle" href="#">Server address</a>
+</header>
+
+<main>
+
+  <!-- HERO: the upload zone itself, with an animated idle waveform -->
+  <section class="hero" id="dropzone">
+    <svg class="wave" id="wave" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
+      <path id="wavePath" d="" fill="none" stroke="var(--teal)" stroke-width="2"/>
+    </svg>
+    <div class="hero-copy">
+      <h1>Drop a video to start editing</h1>
+      <p>Or <label for="fileInput" class="filelink">choose a file</label> from your computer.</p>
+      <input type="file" id="fileInput" accept="video/*" hidden>
+    </div>
+  </section>
+
+  <!-- Working area, hidden until a file is loaded -->
+  <section class="workspace" id="workspace" hidden>
+
+    <div class="file-row">
+      <video id="preview" controls></video>
+      <div class="file-meta">
+        <p id="fileName" class="file-name"></p>
+        <p id="fileSize" class="file-sub"></p>
+        <button class="ghost-btn" id="resetBtn" type="button">Start over</button>
+      </div>
+    </div>
+
+    <!-- Timeline: fills in with real data (silences, highlights, captions) as analysis runs -->
+    <div class="timeline-block">
+      <div class="timeline-label-row">
+        <span>Timeline</span>
+        <span class="timeline-status" id="timelineStatus">Not analyzed yet</span>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="timeline-track" id="timelineTrack"></div>
+      </div>
+      <div class="legend">
+        <span><i class="swatch swatch-silence"></i>Silence (cut)</span>
+        <span><i class="swatch swatch-highlight"></i>Highlight (kept)</span>
+        <span><i class="swatch swatch-caption"></i>Captioned</span>
+      </div>
+    </div>
+
+    <!-- Edit controls -->
+    <form class="controls" id="controlsForm">
+      <fieldset>
+        <legend>What should Reel do automatically?</legend>
+
+        <label class="toggle">
+          <input type="checkbox" name="cutSilence" checked>
+          <span class="toggle-body">
+            <span class="toggle-title">Cut silences</span>
+            <span class="toggle-sub">Removes dead air below a volume threshold</span>
+          </span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" name="captions" checked>
+          <span class="toggle-body">
+            <span class="toggle-title">Add captions</span>
+            <span class="toggle-sub">Transcribes speech and burns in subtitles</span>
+          </span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" name="highlights">
+          <span class="toggle-body">
+            <span class="toggle-title">Pick highlights only</span>
+            <span class="toggle-sub">Keeps just the most interesting segments</span>
+          </span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" name="music">
+          <span class="toggle-body">
+            <span class="toggle-title">Add background music</span>
+            <span class="toggle-sub">Layers in a track under the dialogue</span>
+          </span>
+          <input type="file" name="musicFile" accept="audio/*" class="music-file" disabled>
+        </label>
+      </fieldset>
+
+      <button type="submit" class="primary-btn" id="processBtn">Analyze &amp; edit video</button>
+    </form>
+
+    <div class="status-block" id="statusBlock" hidden>
+      <p id="statusText">Working…</p>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="result-block" id="resultBlock" hidden>
+      <video id="resultVideo" controls></video>
+      <a id="downloadLink" class="primary-btn" download>Download edited video</a>
+    </div>
+
+  </section>
+
+</main>
+
+<dialog id="settingsDialog">
+  <form method="dialog" id="settingsForm">
+    <h2>Backend server</h2>
+    <p class="dialog-sub">Reel's browser page needs a running backend for transcription, highlight picking, and rendering. Paste its URL below.</p>
+    <input type="url" id="serverUrlInput" placeholder="https://your-backend.onrender.com" required>
+    <div class="dialog-actions">
+      <button type="submit" class="primary-btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
